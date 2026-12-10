@@ -34,9 +34,27 @@ def compute_yield(df):
 
     return yield_pct
 
+def yield_by_tester(df):
+    """Return yield % for each tester, using measured chips only."""
+    measured = df[~df["voltage_missing"]]
+
+    # TODO 1: group by tester, take the mean of "passed", then × 100
+    per_tester = measured.groupby("tester")["passed"].mean() * 100
+
+    return per_tester
+
 
 if __name__ == "__main__":
     df = load_data(DATAFILE)
     df = add_pass_fail(df)
+
     y = compute_yield(df)
     print(f"Yield (measured chips only): {y:.2f}%")
+
+    per_tester = yield_by_tester(df)
+    print("\nYield by tester:")
+    print(per_tester.round(2))
+
+    # TODO 2: find the tester with the LOWEST yield
+    worst = per_tester.idxmin()
+    print(f"Worst tester: {worst} ({per_tester[worst]:.2f}%)")
