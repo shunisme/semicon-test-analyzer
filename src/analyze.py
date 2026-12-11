@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 DATAFILE = "data/test_log.csv"
 VMIN = 3.25   # lower spec limit (V)
@@ -43,6 +44,27 @@ def yield_by_tester(df):
 
     return per_tester
 
+def plot_voltage_hist(df, outpath):
+    """Histogram of measured voltages, with spec limits marked."""
+    measured = df[~df["voltage_missing"]]
+
+    plt.figure(figsize=(8, 5))
+
+    # TODO 1: draw a histogram of the measured voltages, with 60 bins
+    plt.hist(measured["voltage"], bins=60, color="lightblue", edgecolor="black")
+
+    # TODO 2: add the second red dashed line, at VMAX
+    plt.axvline(VMIN, color="red", linestyle="--", label="Spec limits")
+    plt.axvline(VMAX, color="red", linestyle="--")
+
+    plt.xlabel("Voltage (V)")
+    plt.ylabel("Number of chips")
+    plt.title("Voltage distribution (measured chips)")
+    plt.legend()
+    plt.savefig(outpath, dpi=150)
+    plt.close()
+    print(f"Saved {outpath}")
+
 
 if __name__ == "__main__":
     df = load_data(DATAFILE)
@@ -58,3 +80,4 @@ if __name__ == "__main__":
     # TODO 2: find the tester with the LOWEST yield
     worst = per_tester.idxmin()
     print(f"Worst tester: {worst} ({per_tester[worst]:.2f}%)")
+    plot_voltage_hist(df, "output/voltage_hist.png")
