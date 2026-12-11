@@ -51,7 +51,8 @@ def plot_voltage_hist(df, outpath):
     plt.figure(figsize=(8, 5))
 
     # TODO 1: draw a histogram of the measured voltages, with 60 bins
-    plt.hist(measured["voltage"], bins=60, color="lightblue", edgecolor="black")
+    for tester, group in measured.groupby("tester"):
+        plt.hist(group["voltage"], bins=60, range=(3.10, 3.45), alpha=0.5, label=tester)
 
     # TODO 2: add the second red dashed line, at VMAX
     plt.axvline(VMIN, color="red", linestyle="--", label="Spec limits")
