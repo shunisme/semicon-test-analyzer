@@ -66,6 +66,52 @@ def plot_voltage_hist(df, outpath):
     plt.close()
     print(f"Saved {outpath}")
 
+def plot_daily_yield(df, outpath):
+    """Line plot of yield per day, one line per tester."""
+    measured = df[~df["voltage_missing"]].copy()
+
+    # TODO 1: add a "day" column holding the day number (1-7) from timestamp
+    measured["day"] =measured["timestamp"].dt.day
+
+    # TODO 2: yield % for every (day, tester) pair
+    daily = measured.groupby(["day", "tester"])["passed"].mean() * 100
+
+    daily = daily.unstack("tester")   # rows = days, columns = T1/T2/T3
+
+    plt.figure(figsize=(8, 5))
+    for tester in daily.columns:
+        plt.plot(daily.index, daily[tester], marker="o", label=tester)
+
+    plt.xlabel("Day")
+    plt.ylabel("Yield (%)")
+    plt.title("Daily yield by tester")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.savefig(outpath, dpi=150)
+    plt.close()
+    print(f"Saved {outpath}")
+
+def plot_tester_yield(df, outpath):
+    """Bar chart of yield per tester, with the overall yield marked."""
+    # TODO 1: get the per-tester yields (you already wrote a function for this!)
+    per_tester = yield_by_tester(df)
+
+    overall = compute_yield(df)
+
+    plt.figure(figsize=(6, 5))
+
+    # TODO 2: draw the bars - tester names on the x-axis, yields as the heights
+    bars = plt.bar(per_tester.index, per_tester.values)
+    plt.bar_label(bars, fmt="%.1f%%")
+    plt.axhline(overall, color="gray", linestyle="--", label=f"Overall: {overall:.1f}%")
+    plt.ylim(0, 100)
+    plt.xlabel("Tester")
+    plt.ylabel("Yield (%)")
+    plt.title("Yield by tester")
+    plt.legend()
+    plt.savefig(outpath, dpi=150)
+    plt.close()
+    print(f"Saved {outpath}")
 
 if __name__ == "__main__":
     df = load_data(DATAFILE)
@@ -82,3 +128,5 @@ if __name__ == "__main__":
     worst = per_tester.idxmin()
     print(f"Worst tester: {worst} ({per_tester[worst]:.2f}%)")
     plot_voltage_hist(df, "output/voltage_hist.png")
+    plot_daily_yield(df, "output/daily_yield.png")
+    plot_tester_yield(df, "output/tester_yield.png")
