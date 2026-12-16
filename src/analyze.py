@@ -1,4 +1,5 @@
 import argparse
+import os
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -115,6 +116,7 @@ def parse_args():
 
 
 if __name__ == "__main__":
+    os.makedirs("output", exist_ok=True)
     args = parse_args()
 
     df = load_data(args.csvfile)

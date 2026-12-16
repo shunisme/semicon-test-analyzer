@@ -1,4 +1,5 @@
 import csv
+import os
 import random
 from datetime import datetime, timedelta
 
@@ -26,6 +27,7 @@ def make_voltage(tester, minutes_since_start):
 
 
 def main():
+    os.makedirs("data", exist_ok=True)
     random.seed(42)
     with open(OUTFILE, "w", newline="") as f:
         writer = csv.writer(f)
@@ -51,3 +53,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
