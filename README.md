@@ -2,12 +2,13 @@
 
 A Python tool that analyzes chip test logs to calculate yield and spot faulty testers.
 
-When chips fail a test, the cause could be the chip itself or the machine that tested it. If a tester is faulty, a factory can throw away good chips or ship bad ones. This tool checks each chip against the voltage spec, then compares the testers against each other and over time to find out which machines can't be trusted.
+When chips fail a test, the cause might be the chip itself is already faulty or the machine that tested it. If a tester is faulty, a factory might dispose good chips or keep the bad ones. This tool checks each chip against the voltage spec, then compares the testers against each other and over time to find out which machines might be faulty.
 
 ## What it found
 
 ![Yield by tester](images/tester_yield.png)
 
+// T1 = Tester machine 1
 T3's yield is about 20 points below T1 and T2. Since all three testers check the same kind of chips, the problem is most likely the tester, not the chips.
 
 ![Daily yield by tester](images/daily_yield.png)
@@ -18,10 +19,10 @@ T2's overall yield (93.8%) looks almost normal, but the daily plot shows it slid
 
 ## How it works
 
-1. `src/gen_data.py` generates 10,000 synthetic chip test results (one chip per minute, about 7 days), with planted problems:
+1. `src/gen_data.py` generates 10,000 synthetic chip test results (one chip per minute, about 7 days), with the following situation:
    - **T3 is noisy**: σ = 0.045 V, compared with 0.025 V for T1 and T2
-   - **T2 drifts upward** from day 4, like a machine going out of calibration
-   - About **1% of voltage readings are blank**, like sensor glitches
+   - **T2 drifts upward** from day 4, the  machine going out of calibration
+   - About **1% of voltage readings are blank**, due to sensor glitches
 2. `src/analyze.py` loads and cleans the log, marks each chip pass/fail against the spec (default 3.25–3.35 V), calculates yield overall and per tester, flags any tester far below the median, and saves three plots.
 
 The data is synthetic on purpose: because I planted the faults, I know the right answers and can check that the analyzer finds them.
