@@ -26,6 +26,14 @@ def compute_yield(df):
     n_pass = measured["passed"].sum()
     return (n_pass / len(measured)) * 100
 
+def flag_testers(per_tester, max_gap):
+    """Return testers whose yield is more than max_gap points below the median."""
+    median = per_tester.median()
+
+    # TODO D: keep only the testers whose yield is below (median - max_gap)
+    flagged = per_tester[per_tester < (median - max_gap)]
+
+    return list(flagged.index), median
 
 def yield_by_tester(df):
     """Return yield % for each tester, using measured chips only."""
@@ -100,7 +108,8 @@ def parse_args():
 
     # TODO C: add --vmax the same way, with default 3.35
     parser.add_argument("--vmax", type=float, default=3.35, help="upper spec limit (V)")
-
+    parser.add_argument("--gap", type=float, default=5.0, help="flag testers this many points below the median")
+    
     return parser.parse_args()
 
 
@@ -117,8 +126,14 @@ if __name__ == "__main__":
     per_tester = yield_by_tester(df)
     print("\nYield by tester:")
     print(per_tester.round(2))
-    worst = per_tester.idxmin()
-    print(f"Lowest tester: {worst} ({per_tester[worst]:.2f}%)")
+    flagged, median = flag_testers(per_tester, args.gap)
+    print(f"\nMedian tester yield: {median:.2f}%")
+    if flagged:
+        for t in flagged:
+            gap = median - per_tester[t]
+            print(f"FLAG: {t} is {gap:.1f} points below the median ({per_tester[t]:.2f}%)")
+    else:
+        print("No tester is clearly worse than the others.")
 
     plot_voltage_hist(df, "output/voltage_hist.png", args.vmin, args.vmax)
     plot_daily_yield(df, "output/daily_yield.png")
